@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { notFound } from 'next/navigation';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import Navbar from '@/components/Navbar';
 import { routing } from '@/i18n/routing';
 import { site } from '@/content/site';
 import { cookies } from 'next/headers';
+import { PostHogProvider } from '../providers';
+import Navbar from '@/components/Navbar';
 import SiteFooter from '@/components/SiteFooter';
 import '../globals.css';
 import '../navbar.css';
@@ -51,8 +51,10 @@ export async function generateMetadata({
 
 export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
-  setRequestLocale(locale);
+  const isValidLocale = hasLocale(routing.locales, locale);
+  const activeLocale = isValidLocale ? locale : routing.defaultLocale;
+
+  setRequestLocale(activeLocale);
 
   const jar = await cookies();
   const theme = jar.get('theme')?.value;
@@ -73,9 +75,14 @@ export default async function LocaleLayout({ children, params }: Props) {
       </head>
       <body className={font.className}>
         <NextIntlClientProvider>
-          <Navbar initialPalette={initialPalette} initialTheme={initialTheme} />
-          {children}
-          <SiteFooter />
+          <PostHogProvider>
+            <Navbar
+              initialPalette={initialPalette}
+              initialTheme={initialTheme}
+            />
+            {children}
+            <SiteFooter />
+          </PostHogProvider>
         </NextIntlClientProvider>
       </body>
     </html>
