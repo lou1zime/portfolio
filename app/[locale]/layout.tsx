@@ -1,18 +1,16 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { notFound } from 'next/navigation';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import Navbar from '@/components/Navbar';
 import { routing } from '@/i18n/routing';
 import { site } from '@/content/site';
 import { cookies } from 'next/headers';
+import { PostHogProvider } from '../providers';
+import Navbar from '@/components/Navbar';
 import SiteFooter from '@/components/SiteFooter';
 import '../globals.css';
 import '../navbar.css';
 import '../footer.css';
-import HiddenPage from '@/components/Hidden';
-import { PostHogProvider } from '../providers';
 
 export const instant = false;
 
